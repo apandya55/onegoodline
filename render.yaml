@@ -1,0 +1,35 @@
+# Free hosting on Render. Steps are in README.md under "Put it online for free".
+services:
+  - type: web
+    name: onegoodline
+    runtime: docker
+    plan: free
+    region: ohio
+    healthCheckPath: /api/health
+    envVars:
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      # Render asks for these four when you create the site.
+      - key: DATABASE_URL
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      # The account ID from the database, not a handle or email.
+      - key: OWNER_USER_ID
+        sync: false
+      # The free server has 512 MB. Checking every source needs about twice that, so
+      # .github/workflows/daily.yml does it on GitHub's machines instead.
+      - key: SYNC_INTERVAL_MIN
+        value: "0"
+      - key: AUTO_SEED
+        value: "0"
+      - key: EMBED_BATCH
+        value: "2"
+      - key: SYNC_CONCURRENCY
+        value: "1"
+      - key: DATABASE_POOL_MAX
+        value: "4"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=256

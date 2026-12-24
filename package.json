@@ -1,0 +1,86 @@
+{
+  "name": "onegoodline",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "eslint --max-warnings=0 . && next build",
+    "start": "next start",
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
+    "feeds:check": "tsx --env-file-if-exists=.env scripts/check-feeds.ts",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "sync": "tsx --env-file-if-exists=.env scripts/sync.ts",
+    "reembed": "tsx --env-file-if-exists=.env scripts/reembed.ts",
+    "verify:db": "tsx --env-file-if-exists=.env scripts/verify-db.ts",
+    "classics": "tsx --env-file-if-exists=.env scripts/classics.ts",
+    "covers": "tsx --env-file-if-exists=.env scripts/cover-basis.ts",
+    "push-keys": "tsx scripts/push-keys.ts",
+    "bench": "tsx --env-file-if-exists=.env scripts/bench.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:public": "node e2e/public-fixture.mjs && PUBLIC_E2E=1 playwright test",
+    "setup": "npm run db:migrate && npm run seed && npm run build",
+    "test:fixture": "LOCAL_DB_DIR=data/fixture DATABASE_URL= tsx scripts/copy-data.ts --from local --path data/pg --corpus-only",
+    "db:import-sqlite": "tsx --env-file-if-exists=.env scripts/copy-data.ts --from sqlite",
+    "db:push-local": "tsx --env-file-if-exists=.env scripts/copy-data.ts --from local",
+    "backup": "tsx --env-file-if-exists=.env scripts/copy-data.ts --from server",
+    "audit:essays": "tsx --env-file-if-exists=.env scripts/audit-render.ts",
+    "prune": "tsx --env-file-if-exists=.env scripts/prune.ts",
+    "reset-link": "tsx --env-file-if-exists=.env scripts/reset-link.ts",
+    "owner-id": "tsx --env-file-if-exists=.env scripts/owner-id.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@better-auth/drizzle-adapter": "^1.7.30",
+    "@electric-sql/pglite": "^0.6.3",
+    "@huggingface/transformers": "^4.3.2",
+    "@mozilla/readability": "^0.6.0",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "fflate": "^0.8.4",
+    "linkedom": "^0.18.15",
+    "next": "16.5.3",
+    "postgres": "^4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "resend": "^6.45.0",
+    "rss-parser": "^3.13.0",
+    "sanitize-html": "^2.18.2",
+    "undici": "^8.14.1",
+    "web-push": "^4.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
+    "@types/web-push": "^3.6.4",
+    "better-sqlite3": "^13.2.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "description": "One Good Line: essays for the time you have, and the ideas you kept from them.",
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "linkedom": {
+      "htmlparser2": "^12.0.0"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    }
+  }
+}

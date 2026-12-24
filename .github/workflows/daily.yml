@@ -1,0 +1,46 @@
+# For the free setup: fetches new essays once a day, and wakes the site around nudge times.
+# Repository secret: DATABASE_URL. Repository variable: SITE_URL (e.g. https://onegoodline.onrender.com).
+# Until SITE_URL is set, both jobs are skipped.
+name: Daily
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "10 9 * * *"
+    # Just after the usual nudge times, 8:10 am and 8:30 pm, with a second try because GitHub can run late or skip a run.
+    # Change the timezone to yours. The server decides what is due, so an extra wake-up never sends an extra nudge.
+    - cron: "20 8,9 * * *"
+      timezone: "America/New_York"
+    - cron: "40 20,21 * * *"
+      timezone: "America/New_York"
+permissions:
+  contents: read
+jobs:
+  essays:
+    if: vars.SITE_URL != '' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '10 9 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: essays
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip # no graphics card libraries (236 MB)
+      - run: npm run sync
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          REQUIRE_DATABASE_URL: "1"
+          # Supabase's session pooler takes 15 connections in all, and the site and your computer need some.
+          DATABASE_POOL_MAX: "2"
+  wake:
+    if: vars.SITE_URL != '' && (github.event_name == 'workflow_dispatch' || github.event.schedule != '10 9 * * *')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # Fails, so GitHub emails you, if the site can't reach its database. Once awake, the server checks for due nudges every minute and stays up for about 15.
+      - run: curl -fsS --retry 6 --retry-all-errors --retry-delay 10 --max-time 60 "$SITE_URL/api/health" | grep '"db":"ok"'
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}

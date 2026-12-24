@@ -1,0 +1,26 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# local data: database, model cache, test artifacts
+/data/*
+!/data/.gitkeep
+/.cache/
+/test-results/
+/playwright-report/
+/blob-report/
+/coverage
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+
+# env files
+.env*
+!.env.example

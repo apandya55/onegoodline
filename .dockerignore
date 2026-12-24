@@ -1,0 +1,12 @@
+node_modules
+.next
+data
+.cache
+.git
+.github
+e2e
+tests
+test-results
+playwright-report
+*.log
+.env*
